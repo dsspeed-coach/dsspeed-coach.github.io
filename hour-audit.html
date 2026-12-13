@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Hour Audit · DS Speed &amp; Performance</title>
+<meta name="description" content="Free for coaches: count the real practice hours in your season, find the minutes leaking out of every practice, and put them back on your athletes' #1 skill.">
+<meta property="og:title" content="The Hour Audit: You Have Less Time Than You Think">
+<meta property="og:description" content="Count the real hours in your season and find the leaks in every practice. Free from DS Speed &amp; Performance.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's tool, blunt and exact — problem first, then the fix.
+   IDEA: a season's hour budget poured out, leak by leak, until only the bottleneck hours are left.
+   PICTURE: four bars shrinking against the 200-hour ceiling and the tweet's 240.
+   COLOUR and TYPE: DS Speed digital mode — black bands, gold blocks, Barlow Condensed caps, Inter, JetBrains Mono labels.
+   LAYOUT: black header band; inputs left, live result large right; leak box and credit below. */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#111111);--ink:light-dark(#111111,#FFFFFF);--sub:light-dark(#5C5C5C,#B8B8B8);--rule:light-dark(#DED9CE,#3A3A3A);--gold:#E8B13C;--golddeep:light-dark(#8C5A12,#E8B13C);--field:light-dark(#F6E6BC,#2A2416);--card:light-dark(#FFFFFF,#1A1A1A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:'Barlow Condensed',Impact,sans-serif;font-weight:800;text-transform:uppercase;line-height:1.02;margin:0}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:700;letter-spacing:.12em;font-size:12px;text-transform:uppercase}
+header{background:#111111;color:#FFFFFF}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}
+.wm{display:flex;flex-direction:column;line-height:1}.wm b{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:.04em}.wm span{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.25em;margin-top:3px}
+header h1{font-size:clamp(40px,7vw,72px);text-wrap:balance}
+header h1 em{font-style:normal;color:var(--gold)}
+header p{max-width:62ch;color:#DDDDDD;margin:14px 0 0;font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:start}
+.sec{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:4px;margin:0 0 16px}
+.sec .n{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;color:var(--golddeep)}
+.sec h2{font-size:28px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.f label{font-weight:600;font-size:15px}.f small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+input,select{font:500 16px 'JetBrains Mono',monospace;color:var(--ink);background:var(--field);border:1px solid transparent;border-radius:0;padding:10px;width:100%;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+button{font:700 13px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;min-height:44px;padding:8px 12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#111111}
+.result{background:#111111;color:#FFFFFF;padding:clamp(20px,3vw,32px);position:sticky;top:16px}
+.result .lead{font-size:17px;color:#DDDDDD;margin:6px 0 22px;max-width:52ch}
+.hero{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.hero .big{font-size:clamp(84px,13vw,140px);color:var(--gold);line-height:.85}
+.hero .u{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:28px;text-transform:uppercase;line-height:1}
+.bars{margin-top:40px;position:relative}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:12px;align-items:center;margin:10px 0}
+.row .l{font-weight:600;font-size:14px}.row .l small{display:block;color:#B8B8B8;font-weight:400;font-size:12px}
+.track{position:relative;height:30px}
+.bar{position:absolute;left:0;top:0;bottom:0;background:#FFFFFF;transition:width .35s ease}
+.row.dev .bar{background:var(--gold)}.row.bn .bar{background:var(--gold);min-width:3px}
+.row .v{font:700 18px 'JetBrains Mono',monospace;text-align:right;white-space:nowrap}
+.mark{position:absolute;top:-8px;bottom:-8px;border-left:2px dashed #E8B13C;pointer-events:none}
+.mark span{position:absolute;top:-20px;left:4px;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#E8B13C;white-space:nowrap}
+.mark:not(.t) span{left:auto;right:6px}
+.mark.t{border-color:#777}.mark.t span{color:#999}
+.marks{position:absolute;left:162px;right:76px;top:0;bottom:0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#333;margin-top:26px}
+.facts div{background:#111111;padding:14px}
+.facts b{display:block;font:700 22px 'JetBrains Mono',monospace;color:#FFFFFF;white-space:nowrap}
+.facts span{font-size:13px;color:#B8B8B8}
+.note{border:2px dashed var(--ink);padding:16px 18px;margin-top:28px}
+.note .h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tag{background:var(--gold);color:#111111;padding:2px 8px}
+.note p{margin:6px 0}
+.note .big{font-size:clamp(34px,5vw,48px)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.actions button.solid{background:var(--ink);color:var(--bg)}
+#msg{font-size:14px;color:var(--sub);align-self:center}
+footer{border-top:2px solid var(--ink);margin-top:8px}
+footer p{margin:4px 0;font-size:14px;color:var(--sub)}
+footer .mono{color:var(--golddeep)}
+.leakband{border-top:2px solid var(--ink);padding-top:clamp(28px,4vw,56px)}
+.sec .subt{font-size:14px;color:var(--sub);margin-left:auto}
+.intro{max-width:70ch;margin:0 0 20px}
+.lkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.lk{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.lk label{font-weight:700;font-size:16px}.lk .d{grid-column:1/-1;font-size:14px;color:var(--sub);margin-top:-2px}
+.lk .fx{grid-column:1/-1;font-size:14px}.lk .fx b{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--golddeep);margin-right:6px}
+.lkres{position:sticky;top:16px}
+.lb{display:grid;grid-template-columns:130px minmax(0,1fr) 70px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.lb .t{height:20px;position:relative}.lb .t span{position:absolute;inset:0 auto 0 0;background:#FFFFFF;transition:width .35s ease}
+@media(prefers-reduced-motion:reduce){.lb .t span{transition:none}}
+.lb:first-child .t span{background:var(--gold)}
+.lb .v{font:700 15px 'JetBrains Mono',monospace;text-align:right;white-space:nowrap}
+.rec{border-top:1px solid #333;margin-top:22px;padding-top:18px}
+.rec label{display:block;font-weight:600;margin-bottom:8px}
+input[type=range]{background:transparent;padding:0;accent-color:#E8B13C}
+.recout{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin-top:10px}
+.recout b{display:block;font:700 34px 'JetBrains Mono',monospace;white-space:nowrap}.recout span{font-size:13px;color:#B8B8B8}
+.arrow{font-size:28px;color:#E8B13C}
+.warn{color:#E8B13C;font-weight:600}
+@media(max-width:860px){.lkgrid{grid-template-columns:minmax(0,1fr)}.lkres{order:-1;position:static}.sec .subt{display:none}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.result{order:-1;position:static}}
+@media(max-width:520px){.lb{grid-template-columns:96px minmax(0,1fr) 58px}.lk{grid-template-columns:minmax(0,1fr) 90px}.row{grid-template-columns:96px minmax(0,1fr) 52px;gap:8px}.row .l small{display:none}.marks{left:104px;right:60px}.facts{grid-template-columns:minmax(0,1fr)}.f{grid-template-columns:minmax(0,1fr) 172px}input,select{padding:10px 6px}}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top"><div class="brand"><img src="data:image/png;base64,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" alt="DS Speed &amp; Performance logo" style="height:48px;width:auto;display:block"><div class="wm"><b>DS SPEED</b><span>&amp; PERFORMANCE</span></div></div><span class="mono" style="color:#E8B13C">The 200 Hour Plan · Tool 01</span></div>
+  <h1>The Hour Audit. <em>You Have Less Time Than You Think.</em></h1>
+  <p>Put in your season. The audit takes out every hour that doesn't build an athlete, and shows what's left for the one skill holding them back. Then it finds the minutes leaking out of every practice.</p>
+  <p style="font-size:14px;color:#BDBDBD;margin-top:8px">Free. About 10 minutes. Your answers save on this device as you go.</p>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+  <section aria-labelledby="in-h">
+    <div class="sec"><span class="n">01</span><h2 id="in-h">Your season</h2></div>
+    <div class="presets" id="presets" role="group" aria-label="Finish line">
+      <button data-p="gs">Girls sectionals</button><button data-p="gst">Girls state</button>
+      <button data-p="bs">Boys sectionals</button><button data-p="bst">Boys state</button>
+    </div>
+    <div class="f"><label for="start">First practice</label><input type="date" id="start"></div>
+    <div class="f"><label for="finish">Finish line<small>Last day of your last meet</small></label><input type="date" id="finish"></div>
+    <div class="f"><label for="dpw">Practice days a week</label><select id="dpw"><option value="6">6 (Mon–Sat)</option><option value="5">5 (Mon–Fri)</option></select></div>
+    <div class="f"><label for="len">Hours per practice</label><input type="number" id="len" min="0.5" max="4" step="0.25"></div>
+    <div class="sec" style="margin-top:28px"><span class="n">02</span><h2>Take it out</h2></div>
+    <div class="f"><label for="sb">Spring break<small>Practice days lost</small></label><input type="number" id="sb" min="0" max="20"></div>
+    <div class="f"><label for="meets">Meet days<small>Checkpoints, not training</small></label><input type="number" id="meets" min="0" max="40"></div>
+    <div class="f"><label for="lost">Other lost days<small>Weather, school events, holidays</small></label><input type="number" id="lost" min="0" max="40"></div>
+    <div class="f"><label for="tw">Taper window<small>Weeks before the finish line</small></label><input type="number" id="tw" min="0" max="6"></div>
+    <div class="f"><label for="tm">Meets in the taper window</label><input type="number" id="tm" min="0" max="10"></div>
+    <div class="sec" style="margin-top:28px"><span class="n">03</span><h2>Your practice</h2></div>
+    <div class="f"><label for="bn">Bottleneck minutes<small>Focused reps per practice</small></label><input type="number" id="bn" min="0" max="120"></div>
+    <p style="font-size:14px;color:var(--sub);margin:12px 0 0">Where the rest of practice goes: the leak audit below.</p>
+  </section>
+
+  <section class="result" aria-live="polite" aria-labelledby="out-h">
+    <span class="mono" style="color:#E8B13C" id="out-h">Your bottleneck hours</span>
+    <div class="hero"><span class="big" id="hBn">20</span><span class="u">hours<br>at the #1 skill</span></div>
+    <p class="lead" id="lead"></p>
+    <div class="bars" id="bars"></div>
+    <div class="facts">
+      <div><b id="fDays">—</b><span>practices that build</span></div>
+      <div><b id="fDev">—</b><span>development finish line</span></div>
+      <div><b id="fWeeks">—</b><span>weeks, start to finish</span></div>
+    </div>
+  </section>
+</div></main>
+
+<section class="band leakband" aria-labelledby="lk-h"><div class="wrap">
+  <div class="sec"><span class="n">04</span><h2 id="lk-h">The practice leak audit</h2><span class="subt">Every minute that doesn't train a skill</span></div>
+  <p class="intro">Time your next practice with a stopwatch, or think back honestly on your last one. Enter the minutes lost to each leak in a typical <b id="pmin">120</b>-minute practice. The grey numbers are a sample.</p>
+  <button id="sample" type="button" style="margin:0 0 18px">Not sure yet? Use the sample numbers</button>
+  <div class="lkgrid">
+    <div id="leaks"></div>
+    <div class="result lkres" aria-live="polite">
+      <span class="mono" style="color:#E8B13C">Leaking every practice</span>
+      <div class="hero"><span class="big" id="lkMin">0</span><span class="u">minutes<br>of <span id="lkOf">120</span></span></div>
+      <p class="lead" id="lkLead"></p>
+      <div id="lkBars"></div>
+      <div class="rec">
+        <label for="rec">Plug <b id="recV">50</b>% of the leaks and put it on the bottleneck</label>
+        <input type="range" id="rec" min="0" max="100" step="10">
+        <div class="recout"><div><b id="bnNow">—</b><span>bottleneck hours now</span></div><div class="arrow" aria-hidden="true">→</div><div><b id="bnNew" style="color:#E8B13C">—</b><span>bottleneck hours plugged</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="note">
+    <div class="h"><span class="mono">Coach's note</span><span class="mono tag" id="tagBig">Leak</span></div>
+    <p class="big" id="leakBig">—</p>
+    <p id="leakTxt"></p>
+    <p id="leakFix" style="color:var(--sub)"></p>
+  </div>
+  <div class="actions">
+    <button class="solid" id="copy">Copy my numbers</button>
+    <button id="reset">Clear my answers</button>
+    <span id="msg" role="status"></span>
+  </div>
+</div></section>
+
+<section class="band" style="background:#111111;color:#FFFFFF"><div class="wrap" style="display:flex;flex-direction:column;gap:16px">
+  <span class="mono" style="color:#E8B13C">Next: The Codebook · Live workshop</span>
+  <h2 style="font-size:clamp(34px,5vw,52px)">Now you know your number.</h2>
+  <p style="margin:0;max-width:680px;font-size:17px;color:#E0E0E0">In The Codebook, the live Anti-Culture Build workshop on Saturday, January 9, 2027, at 1:00 p.m. Central, you build every part of your season on purpose, from the finish line back to day one. Every coach gets the recording.</p>
+  <p style="margin:0;font-size:15px;color:#BDBDBD">Haven't set your finish line yet? Start with the <a href="planner.html" style="color:#E8B13C">Finish Line Planner</a>.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center"><span style="display:inline-flex;align-items:center;min-height:52px;padding:0 24px;background:#E8B13C;color:#111111;font:800 20px 'Barlow Condensed',sans-serif;text-transform:uppercase">See you on January 9</span><span style="font-size:14px;color:#BDBDBD">Bring your Hour Audit, filled in.</span></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p class="mono">The Anti-Culture Build · DS Speed &amp; Performance</p>
+  <p>Built on The System — Thoughts to Championships — by Brandon Beery.</p>
+  <p>Finish-line shortcuts use the 2027 IHSA calendar: practice opens January 18; girls sectionals May 12–14, state May 20–22; boys sectionals May 19–21, state May 27–29.</p>
+</div></footer>
+
+<script>
+{
+const P={gs:{finish:'2027-05-14',meets:11},gst:{finish:'2027-05-22',meets:12},bs:{finish:'2027-05-21',meets:11},bst:{finish:'2027-05-29',meets:12}};
+const L=[
+ ['late','Late start','Roll call, announcements, waiting on the last athlete.','Start on time with a first block athletes run themselves. Take roll during it.',5],
+ ['talk','Whole-group talk','Explaining to everyone what only some of them need.','Post the plan before practice. Coach in small groups while the rest work.',5],
+ ['trans','Transitions','Moving between drills, stations and areas.','Fewer, longer blocks. Set up the next station before this one ends.',6],
+ ['line','Waiting in line','Standing behind five teammates for one rep.','Smaller groups and more stations. Plan the rest; don’t wait it out.',6],
+ ['coach','Waiting on the coach','One coach, several event groups: a group stands still until you get there.','Give every group a written plan and a leader so they never wait on you.',4],
+ ['gear','Equipment setup','Hurdles, blocks and cones out, then back in.','An athlete crew sets up during the warm-up. Store gear ready to go.',4],
+ ['space','Waiting on space','Shared gym, hallway or track, especially indoors.','A plan B for every space. Trade times with the other coaches.',5],
+ ['wu','Untagged warm-up','Warm-up minutes that don’t train a skill.','Every warm-up drill is a rep at the bottleneck.',12],
+ ['brk','Unplanned breaks','Water, bathroom, phones and drift.','Schedule water between blocks. Phones away until the end.',4],
+ ['junk','Purposeless reps','Volume nobody can name a purpose for.','If you can’t name the skill a rep trains, cut it.',4]];
+const D={p:'bst',start:'2027-01-18',finish:'2027-05-29',dpw:6,len:2,sb:6,meets:12,lost:5,tw:2,tm:3,bn:15,rec:50,lk:{}};
+const ids=['start','finish','dpw','len','sb','meets','lost','tw','tm','bn','rec'];
+const $=id=>document.getElementById(id);
+const KEY='acb-hour-audit-v1';
+let st={...D};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){delete s.wu;st={...D,...s,lk:{...(s.lk||{})}}}}catch(e){}
+$('leaks').innerHTML=L.map(([k,n,d,f])=>`<div class="lk"><label for="lk-${k}">${n}</label><input type="number" id="lk-${k}" min="0" max="240" inputmode="numeric" placeholder="${L.find(x=>x[0]===k)[4]}" aria-describedby="lkd-${k}"><span class="d" id="lkd-${k}">${d}</span><span class="fx"><b>FIX</b>${f}</span></div>`).join('');
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const isPractice=(d,dpw)=>{const w=d.getDay();return w!==0&&!(dpw==5&&w===6)};
+const r1=x=>Math.round(x*10)/10;
+const show=x=>Number.isInteger(r1(x))?String(r1(x)):r1(x).toFixed(1);
+function calc(s){
+  const a=pd(s.start),b=pd(s.finish);if(!(a<=b))return null;
+  let days=0;for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))if(isPractice(d,s.dpw))days++;
+  const ws=new Date(b);ws.setDate(ws.getDate()-7*s.tw+1);
+  let win=0;for(let d=new Date(ws);d<=b;d.setDate(d.getDate()+1))if(d>=a&&isPractice(d,s.dpw))win++;
+  let dev=new Date(ws);do{dev.setDate(dev.getDate()-1)}while(!isPractice(dev,s.dpw)&&dev>a);
+  const practice=Math.max(0,days-s.sb-s.meets-s.lost);
+  const taper=Math.max(0,Math.min(practice,win-s.tm));
+  const devDays=Math.max(0,practice-taper);
+  return{days,practice,devDays,gross:days*s.len,prac:practice*s.len,devH:devDays*s.len,bnH:devDays*s.bn/60,devDate:s.tw>0?dev:b,weeks:Math.round((b-a)/864e5/7*10)/10};
+}
+function render(){
+  for(const k of ids)if(document.activeElement!==$(k))$(k).value=st[k];
+  for(const[k]of L)if(document.activeElement!==$('lk-'+k))$('lk-'+k).value=st.lk[k]??'';
+  document.querySelectorAll('#presets button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.p===st.p)));
+  const c=calc(st);
+  if(!c){$('hBn').textContent='—';$('lead').textContent='Set a finish line after the first practice.';$('bars').innerHTML='';return}
+  $('hBn').textContent=show(c.bnH);
+  $('lead').textContent=`Out of ${show(c.gross)} hours on the calendar, ${show(c.devH)} can still build a skill. At ${st.bn} focused minutes a practice, that leaves ${show(c.bnH)} hours at the one that matters most.`;
+  const max=Math.max(c.gross,240);const pct=v=>(v/max*100).toFixed(2)+'%';
+  const rows=[['Gross','Every practice day',c.gross,''],['Practice','After breaks, meets, lost days',c.prac,''],['Development','Before the taper',c.devH,'dev'],['Bottleneck','Focused reps',c.bnH,'bn']];
+  $('bars').innerHTML=`<div class="marks" aria-hidden="true"><div class="mark" style="left:${pct(200)}"><span>200 CEILING</span></div><div class="mark t" style="left:${pct(240)}"><span>240</span></div></div>`+
+    rows.map(([l,s,v,cl])=>`<div class="row ${cl}"><span class="l">${l}<small>${s}</small></span><span class="track"><span class="bar" style="width:${pct(v)}"></span></span><span class="v">${show(v)}</span></div>`).join('');
+  $('fDays').textContent=c.devDays;$('fDev').textContent=fmt(c.devDate);$('fWeeks').textContent=show(c.weeks);
+  const pm=Math.round(st.len*60);$('pmin').textContent=pm;$('lkOf').textContent=pm;
+  const lk=L.map(([k,n,,f])=>({k,n,f,m:st.lk[k]||0,h:c.practice*(st.lk[k]||0)/60})).sort((x,y)=>y.m-x.m);
+  const tot=lk.reduce((a,x)=>a+x.m,0),totH=c.practice*tot/60,sh=pm?Math.round(tot/pm*100):0;
+  $('lkMin').textContent=show(tot);
+  $('lkLead').innerHTML=!tot?'Enter your minutes for each leak. They show up here, biggest first.':tot>pm?`<span class="warn">That's more than the whole practice. Check your numbers.</span>`:`That's ${sh}% of every practice, or <b>${show(totH)} hours</b> across ${c.practice} practices. ${totH>c.bnH?`${show(totH/Math.max(c.bnH,.1))}× the time your athletes get at their bottleneck.`:''}`;
+  const top=Math.max(...lk.map(x=>x.m),1);
+  $('lkBars').innerHTML=lk.filter(x=>x.m>0).map(x=>`<div class="lb"><span>${x.n}</span><span class="t"><span style="width:${(x.m/top*100).toFixed(1)}%"></span></span><span class="v">${show(x.h)} h</span></div>`).join('');
+  $('recV').textContent=st.rec;
+  const add=Math.min(tot,pm)*st.rec/100,newBn=c.devDays*(st.bn+add)/60;
+  $('bnNow').textContent=show(c.bnH);$('bnNew').textContent=show(newBn);
+  const b=lk[0];
+  if(b&&b.m>0){$('tagBig').textContent='Leak: '+b.n;$('leakBig').textContent=`${show(b.h)} hours lost to ${b.n.toLowerCase()}`;
+    $('leakTxt').textContent=`${b.m} minutes × ${c.practice} practices. Your biggest leak, and ${b.h>c.bnH?`${show(b.h/Math.max(c.bnH,.1))}× your bottleneck time`:`${Math.round(b.h/Math.max(c.bnH,.1)*100)}% of your bottleneck time`}.`;
+    $('leakFix').textContent='The fix: '+b.f.charAt(0).toLowerCase()+b.f.slice(1)}
+  else{$('tagBig').textContent='Leak: ?';$('leakBig').textContent='Find your biggest leak';$('leakTxt').textContent='Enter the minutes from one practice above. Your biggest leak shows up here with its fix.';$('leakFix').textContent=''}
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+}
+for(const[k]of L)$('lk-'+k).addEventListener('input',e=>{const v=e.target.value;if(v===''){delete st.lk[k];render();return}const n=parseFloat(v);if(isNaN(n)||n<0)return;st.lk[k]=n;render()});
+$('sample').addEventListener('click',()=>{for(const l of L)if(st.lk[l[0]]==null)st.lk[l[0]]=l[4];render();$('msg').textContent='Sample numbers in. Swap in your own.'});
+for(const k of ids)$(k).addEventListener('input',e=>{const v=e.target.value;if(k==='start'||k==='finish'){if(!v)return;st[k]=v;if(k==='finish')st.p=Object.keys(P).find(p=>P[p].finish===v)||''}else{const n=parseFloat(v);if(isNaN(n))return;st[k]=n}render()});
+document.querySelectorAll('#presets button').forEach(x=>x.addEventListener('click',()=>{const p=P[x.dataset.p];st={...st,p:x.dataset.p,finish:p.finish,meets:p.meets};render()}));
+let armed=false;$('reset').addEventListener('click',e=>{const b=e.currentTarget;if(!armed){armed=true;b.textContent='Tap again to clear everything';setTimeout(()=>{armed=false;b.textContent='Clear my answers'},4000);return}armed=false;b.textContent='Clear my answers';st={...D,lk:{}};render();$('msg').textContent='Cleared. Back to the 2027 IHSA defaults.'});
+$('copy').addEventListener('click',async()=>{const c=calc(st);if(!c)return;
+  const t=`THE HOUR AUDIT — The 200 Hour Plan\n${fmt(pd(st.start))} to ${fmt(pd(st.finish))}\nGross hours: ${show(c.gross)}\nPractice hours: ${show(c.prac)}\nDevelopment hours: ${show(c.devH)} (${c.devDays} practices, last one ${fmt(c.devDate)})\nBottleneck hours: ${show(c.bnH)}\nLeaks: ${L.map(([k,n])=>`${n} ${st.lk[k]||0} min`).join(', ')} = ${show(L.reduce((a,[k])=>a+(st.lk[k]||0),0))} min a practice\nDS Speed & Performance · Built on The System by Brandon Beery`;
+  try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied.'}catch(e){$('msg').textContent='Copy was blocked here. Select and copy the numbers by hand.'}});
+render();
+}
+</script>
+</body>
+</html>
