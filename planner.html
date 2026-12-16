@@ -213,6 +213,11 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><a class="see disp" href="https://dsspeed-coach.github.io/#price">See you on January 9</a><span style="font-size:14px;color:#BDBDBD">Bring this planner with you, filled in. Inside lane coaches: you'll use it again on your Checkpoint Call.</span></div>
         </section>
 
+        <section class="card" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px">
+          <div style="flex:1 1 260px"><b style="font-size:18px">Save your planner</b><p class="sm" style="margin:4px 0 0;font-size:14px">Download a PDF of every answer to keep, print or share with your staff.</p><p class="sm" id="pdfMsg" role="status" style="margin:6px 0 0;font-size:14px"></p></div>
+          <button class="go disp" type="button" id="pdfBtn">Download PDF</button>
+        </section>
+
         <div class="foot"><button class="back" type="button" data-action="page" data-n="1">← Back to page 1</button><button class="clear" type="button" id="clearBtn" data-action="clear">Clear my answers</button></div>
       </div>
 
@@ -369,6 +374,81 @@ document.addEventListener('click', (e) => {
     clearArmed = false; b.textContent = 'Clear my answers'; S = fresh(); save(); fill(); window.scrollTo({ top: 0 });
   }
 });
+/* PDF export: print-native, low-ink */
+const PDF_SRC = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+let pdfLib = null;
+const loadPDF = () => pdfLib || (pdfLib = new Promise((ok, no) => {
+  if (window.jspdf) { ok(window.jspdf); return; }
+  const sc = document.createElement("script"); sc.src = PDF_SRC;
+  sc.onload = () => (window.jspdf ? ok(window.jspdf) : no(new Error("no lib")));
+  sc.onerror = () => { pdfLib = null; no(new Error("load failed")); };
+  document.head.appendChild(sc);
+}));
+const pdfClean = (t) => String(t == null || t === "" ? "\u2014" : t).replace(/\u2192/g, "to").replace(/[\u2190-\u21FF\u2600-\u27BF]/g, "").replace(/\u2212/g, "-");
+const pdfSlug = (t) => (t || "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+const pdfDateLong = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : "\u2014"; };
+async function exportPDF(title, sub, blocks, file, btn, msg) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = "Making your PDF\u2026";
+  try {
+    const lib = await loadPDF();
+    const d = new lib.jsPDF({ unit: "pt", format: "letter" });
+    const W = 612, H = 792, M = 54, CW = W - 2 * M, LBL = 150;
+    const INK = [17, 17, 17], SOFT = [92, 92, 92], GOLD = [140, 90, 18], RULE = [222, 217, 206];
+    let y = M;
+    const foot = () => { d.setFont("helvetica", "normal"); d.setFontSize(8.5); d.setTextColor(...SOFT); d.text("DS Speed & Performance \u00b7 The Anti-Culture Build", M, H - 30); d.text("Page " + d.getNumberOfPages(), W - M, H - 30, { align: "right" }); };
+    const room = (h) => { if (y + h > H - 60) { foot(); d.addPage(); y = M; } };
+    d.setFont("times", "bold"); d.setFontSize(26); d.setTextColor(...INK); d.text(pdfClean(title), M, y + 18); y += 36;
+    d.setFont("helvetica", "normal"); d.setFontSize(10); d.setTextColor(...SOFT); d.text(pdfClean(sub), M, y); y += 12;
+    d.setDrawColor(...INK); d.setLineWidth(1); d.line(M, y, W - M, y); y += 24;
+    for (const b of blocks) {
+      if (b.h) {
+        room(44); y += 4;
+        d.setFont("times", "bold"); d.setFontSize(15);
+        if (b.n) { d.setTextColor(...GOLD); d.text(b.n, M, y); }
+        d.setTextColor(...INK); d.text(pdfClean(b.h), M + (b.n ? 26 : 0), y); y += 7;
+        d.setDrawColor(...RULE); d.setLineWidth(0.75); d.line(M, y, W - M, y); y += 17;
+      } else if (b.kv) {
+        d.setFont("helvetica", "bold"); d.setFontSize(9.5); const kl = d.splitTextToSize(pdfClean(b.kv[0]), LBL - 12);
+        d.setFont("helvetica", "normal"); d.setFontSize(10.5); const vl = d.splitTextToSize(pdfClean(b.kv[1]), CW - LBL);
+        const h = Math.max(kl.length, vl.length) * 14; room(h + 6);
+        d.setFont("helvetica", "bold"); d.setFontSize(9.5); d.setTextColor(...SOFT); d.text(kl, M, y);
+        d.setFont("helvetica", "normal"); d.setFontSize(10.5); d.setTextColor(...INK); d.text(vl, M + LBL, y); y += h + 6;
+      } else if (b.p) {
+        const sz = b.size || 10.5, lh = sz * 1.35;
+        d.setFont("helvetica", b.bold ? "bold" : "normal"); d.setFontSize(sz); const ln = d.splitTextToSize(pdfClean(b.p), CW);
+        room(ln.length * lh + 6); d.setTextColor(...(b.muted ? SOFT : INK)); d.text(ln, M, y); y += ln.length * lh + 6;
+      } else if (b.gap) { y += b.gap; }
+    }
+    foot(); d.save(file);
+    if (msg) msg.textContent = "Saved to your device: " + file;
+  } catch (e) {
+    if (msg) msg.textContent = "The PDF couldn\u2019t be made here. Use your browser\u2019s Print and choose Save as PDF.";
+  } finally { btn.disabled = false; btn.textContent = old; }
+}
+
+function plannerBlocks(){
+  const gm=(S.goalMeet||"").trim(),base=goalDay(),B=[];
+  B.push({h:"The Finish Line",n:"01"},{kv:["Goal meet",gm]},{kv:["Date",base?fmt(base)+", "+base.getFullYear():""]},{kv:["What success looks like",S.success]},{kv:["Belief at the start",S.beliefBefore?S.beliefBefore+"/10":""]});
+  B.push({h:"The Ceiling Check",n:"02"},{kv:["Our \u201ccan\u2019t\u201d",S.cant]},{kv:["Crossed out",S.cant?(S.crossed?"Yes. Done believing it.":"Not yet"):""]});
+  B.push({h:"Work Backwards",n:"03"});
+  CPS.forEach((c,i)=>{const lbl=i===0?(gm||c[0]):c[0];let dt="";
+    if(i<4){if(base){const x=new Date(base.getFullYear(),base.getMonth(),base.getDate()-OFFSETS[i]);dt=fmt(x)}}else dt=S.checkpoints[4].date?pdfDateLong(S.checkpoints[4].date):"";
+    const need=(S.checkpoints[i].need||"").trim();B.push({kv:[lbl,(dt||"Date not set")+(need?". We need to be: "+need:"")]})});
+  B.push({h:"The Meets That Count",n:"04"});
+  const ms=S.meets.filter(m=>(m.name||"").trim()||m.date||(m.why||"").trim());
+  if(!ms.length)B.push({p:"No meets entered yet."});
+  ms.forEach((m,i)=>B.push({kv:[(m.name||"").trim()||"Meet "+(i+1),[m.date?pdfDateLong(m.date):"",(m.why||"").trim()?"Why it counts: "+m.why.trim():""].filter(Boolean).join(". ")||"No details yet"]}));
+  B.push({h:"The Whole Calendar",n:"05"});
+  const evs=S.events.filter(e=>(e.name||"").trim());
+  if(!evs.length)B.push({p:"No school events entered yet."});
+  evs.forEach(e=>B.push({kv:[e.name,[(e.when||"").trim()?"When: "+e.when.trim():"",(e.hit||"").trim()?"How it hits them: "+e.hit.trim():"",e.move&&e.move!=="Pick one"?"Our move: "+e.move:""].filter(Boolean).join(". ")||"No details yet"]}));
+  B.push({h:"Make It Believable",n:"06"},{kv:["Belief now",S.beliefAfter?S.beliefAfter+"/10":""]},{kv:["What we believe instead",S.newBelief]});
+  B.push({h:"The First Step",n:"07"},{kv:["This week we start",S.firstStep]},{gap:6},{p:"Our season in three lines",bold:true},{p:$("l1").textContent},{p:$("l2").textContent},{p:$("l3").textContent});
+  B.push({gap:14},{p:"Come back and update it any time at dsspeed-coach.github.io/planner.html",muted:true,size:9});
+  return B;
+}
+$("pdfBtn").addEventListener("click",(e)=>{const gm=(S.goalMeet||"").trim(),t=new Date();
+  exportPDF("The Finish Line Planner",(gm?gm+". ":"")+"Saved "+t.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})+".",plannerBlocks(),"Finish-Line-Planner"+(gm?"-"+pdfSlug(gm):"")+".pdf",e.currentTarget,$("pdfMsg"))});
 fill();
 }
 </script>

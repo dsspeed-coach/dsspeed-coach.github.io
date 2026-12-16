@@ -167,7 +167,8 @@ input[type=range]{background:transparent;padding:0;accent-color:#E8B13C}
     <p id="leakFix" style="color:var(--sub)"></p>
   </div>
   <div class="actions">
-    <button class="solid" id="copy">Copy my numbers</button>
+    <button class="solid" id="pdf">Download PDF</button>
+    <button id="copy">Copy my numbers</button>
     <button id="reset">Clear my answers</button>
     <span id="msg" role="status"></span>
   </div>
@@ -262,6 +263,80 @@ let armed=false;$('reset').addEventListener('click',e=>{const b=e.currentTarget;
 $('copy').addEventListener('click',async()=>{const c=calc(st);if(!c)return;
   const t=`THE HOUR AUDIT — The 200 Hour Plan\n${fmt(pd(st.start))} to ${fmt(pd(st.finish))}\nGross hours: ${show(c.gross)}\nPractice hours: ${show(c.prac)}\nDevelopment hours: ${show(c.devH)} (${c.devDays} practices, last one ${fmt(c.devDate)})\nBottleneck hours: ${show(c.bnH)}\nLeaks: ${L.map(([k,n])=>`${n} ${st.lk[k]||0} min`).join(', ')} = ${show(L.reduce((a,[k])=>a+(st.lk[k]||0),0))} min a practice\nDS Speed & Performance · Built on The System by Brandon Beery`;
   try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied.'}catch(e){$('msg').textContent='Copy was blocked here. Select and copy the numbers by hand.'}});
+/* PDF export: print-native, low-ink */
+const PDF_SRC = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+let pdfLib = null;
+const loadPDF = () => pdfLib || (pdfLib = new Promise((ok, no) => {
+  if (window.jspdf) { ok(window.jspdf); return; }
+  const sc = document.createElement("script"); sc.src = PDF_SRC;
+  sc.onload = () => (window.jspdf ? ok(window.jspdf) : no(new Error("no lib")));
+  sc.onerror = () => { pdfLib = null; no(new Error("load failed")); };
+  document.head.appendChild(sc);
+}));
+const pdfClean = (t) => String(t == null || t === "" ? "\u2014" : t).replace(/\u2192/g, "to").replace(/[\u2190-\u21FF\u2600-\u27BF]/g, "").replace(/\u2212/g, "-");
+const pdfSlug = (t) => (t || "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+const pdfDateLong = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : "\u2014"; };
+async function exportPDF(title, sub, blocks, file, btn, msg) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = "Making your PDF\u2026";
+  try {
+    const lib = await loadPDF();
+    const d = new lib.jsPDF({ unit: "pt", format: "letter" });
+    const W = 612, H = 792, M = 54, CW = W - 2 * M, LBL = 150;
+    const INK = [17, 17, 17], SOFT = [92, 92, 92], GOLD = [140, 90, 18], RULE = [222, 217, 206];
+    let y = M;
+    const foot = () => { d.setFont("helvetica", "normal"); d.setFontSize(8.5); d.setTextColor(...SOFT); d.text("DS Speed & Performance \u00b7 The Anti-Culture Build", M, H - 30); d.text("Page " + d.getNumberOfPages(), W - M, H - 30, { align: "right" }); };
+    const room = (h) => { if (y + h > H - 60) { foot(); d.addPage(); y = M; } };
+    d.setFont("times", "bold"); d.setFontSize(26); d.setTextColor(...INK); d.text(pdfClean(title), M, y + 18); y += 36;
+    d.setFont("helvetica", "normal"); d.setFontSize(10); d.setTextColor(...SOFT); d.text(pdfClean(sub), M, y); y += 12;
+    d.setDrawColor(...INK); d.setLineWidth(1); d.line(M, y, W - M, y); y += 24;
+    for (const b of blocks) {
+      if (b.h) {
+        room(44); y += 4;
+        d.setFont("times", "bold"); d.setFontSize(15);
+        if (b.n) { d.setTextColor(...GOLD); d.text(b.n, M, y); }
+        d.setTextColor(...INK); d.text(pdfClean(b.h), M + (b.n ? 26 : 0), y); y += 7;
+        d.setDrawColor(...RULE); d.setLineWidth(0.75); d.line(M, y, W - M, y); y += 17;
+      } else if (b.kv) {
+        d.setFont("helvetica", "bold"); d.setFontSize(9.5); const kl = d.splitTextToSize(pdfClean(b.kv[0]), LBL - 12);
+        d.setFont("helvetica", "normal"); d.setFontSize(10.5); const vl = d.splitTextToSize(pdfClean(b.kv[1]), CW - LBL);
+        const h = Math.max(kl.length, vl.length) * 14; room(h + 6);
+        d.setFont("helvetica", "bold"); d.setFontSize(9.5); d.setTextColor(...SOFT); d.text(kl, M, y);
+        d.setFont("helvetica", "normal"); d.setFontSize(10.5); d.setTextColor(...INK); d.text(vl, M + LBL, y); y += h + 6;
+      } else if (b.p) {
+        const sz = b.size || 10.5, lh = sz * 1.35;
+        d.setFont("helvetica", b.bold ? "bold" : "normal"); d.setFontSize(sz); const ln = d.splitTextToSize(pdfClean(b.p), CW);
+        room(ln.length * lh + 6); d.setTextColor(...(b.muted ? SOFT : INK)); d.text(ln, M, y); y += ln.length * lh + 6;
+      } else if (b.gap) { y += b.gap; }
+    }
+    foot(); d.save(file);
+    if (msg) msg.textContent = "Saved to your device: " + file;
+  } catch (e) {
+    if (msg) msg.textContent = "The PDF couldn\u2019t be made here. Use your browser\u2019s Print and choose Save as PDF.";
+  } finally { btn.disabled = false; btn.textContent = old; }
+}
+
+function auditBlocks(){
+  const c=calc(st),B=[];
+  B.push({h:"Your season",n:"01"},{kv:["First practice",pdfDateLong(st.start)]},{kv:["Finish line",pdfDateLong(st.finish)]},{kv:["Practice week",st.dpw+" days a week, "+show(st.len)+" hours a practice"]},{kv:["Bottleneck minutes",st.bn+" focused minutes a practice"]});
+  B.push({h:"Taken out",n:"02"},{kv:["Spring break",st.sb+" practice days"]},{kv:["Meet days",st.meets+" (checkpoints, not training)"]},{kv:["Other lost days",st.lost]},{kv:["Taper window",st.tw+" weeks, with "+st.tm+" meets inside it"]});
+  if(!c){B.push({p:"Set a finish line after the first practice to count your hours."});return B}
+  B.push({h:"Your hours",n:"03"},{kv:["On the calendar",show(c.gross)+" hours"]},{kv:["Practice hours",show(c.prac)+" hours across "+c.practice+" practices"]},{kv:["Can still build a skill",show(c.devH)+" hours across "+c.devDays+" practices. Last one: "+fmt(c.devDate)]},{kv:["At the #1 skill",show(c.bnH)+" hours"]});
+  const pm=Math.round(st.len*60),lk=L.map(([k,n,,f])=>({n,f,m:st.lk[k]||0})).filter(x=>x.m>0).sort((a,b)=>b.m-a.m);
+  B.push({h:"Practice leaks",n:"04"});
+  if(!lk.length){B.push({p:"No leak minutes entered yet. Time one practice and run the audit again."})}
+  else{
+    const tot=lk.reduce((a,x)=>a+x.m,0),totH=c.practice*tot/60;
+    lk.forEach(x=>B.push({kv:[x.n,x.m+" min a practice, "+show(c.practice*x.m/60)+" hours this season"]}));
+    B.push({kv:["Total",show(tot)+" of "+pm+" minutes a practice ("+(pm?Math.round(tot/pm*100):0)+"%), "+show(totH)+" hours this season"]});
+    B.push({gap:4},{p:"Biggest leak: "+lk[0].n+". The fix: "+lk[0].f.charAt(0).toLowerCase()+lk[0].f.slice(1),bold:true});
+    const add=Math.min(tot,pm)*st.rec/100;
+    B.push({p:"Plug "+st.rec+"% of the leaks and put it on the bottleneck: "+show(c.bnH)+" hours becomes "+show(c.devDays*(st.bn+add)/60)+" hours."});
+  }
+  B.push({gap:14},{p:"Built on The System \u2014 Thoughts to Championships \u2014 by Brandon Beery. Run the audit again any time at dsspeed-coach.github.io/hour-audit.html",muted:true,size:9});
+  return B;
+}
+$('pdf').addEventListener('click',e=>{const t=new Date();const stamp=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  exportPDF("The Hour Audit","You have less time than you think. Saved "+t.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})+".",auditBlocks(),"Hour-Audit-"+stamp+".pdf",e.currentTarget,$('msg'))});
 render();
 }
 </script>
