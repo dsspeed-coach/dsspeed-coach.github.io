@@ -110,6 +110,15 @@ button,input,textarea,select{font:inherit;color:inherit}
 .check input{width:22px;height:22px;accent-color:var(--gold)}
 .group-title.decide{color:var(--gold-text);border-top:3px solid var(--gold);margin-top:24px}
 .decide-sub{grid-column:span 6;margin:-8px 0 0;font-size:14px;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;grid-column:span 6}
+.seg label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:1.5px solid var(--field-border);cursor:pointer;font-weight:600}
+.seg input{width:20px;height:20px;accent-color:var(--gold)}
+.seg-title{grid-column:span 6;font-weight:600;font-size:15px;margin-bottom:-8px}
+.stuck{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.stuck-l{font-size:13px;color:var(--muted);margin-right:2px}
+.chip{border:1.5px solid var(--rule);background:var(--surface);color:var(--ink);padding:6px 10px;font:inherit;font-size:13px;line-height:1.35;min-height:36px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--ink)}
+.rocket{font-size:13px;color:var(--muted);margin-top:-4px}
 .share{margin-top:28px;background:var(--surface);padding:14px 18px;display:flex;gap:14px;align-items:center}
 .share svg{flex-shrink:0}
 .pager{display:flex;justify-content:space-between;gap:12px;margin-top:32px;border-top:1px solid var(--rule);padding-top:20px;flex-wrap:wrap}
@@ -250,11 +259,14 @@ const BLOCKS=[
 const F=(id,label,o)=>Object.assign({id,label,w:'full',type:'text'},o||{});
 const G=(t)=>({group:t});
 const D={group:'Decide it now',decide:true};
+/* sport:'xc' or 'track' marks a field for one sport; unmarked fields are for everyone. pr: starting points for a coach stuck on a Decide it now. */
 const SECS={
  s01:{n:'01',title:'Who We Are',leak:'Culture that only lives in a speech.',cost:'If it isn’t written down, athletes repeat whatever they heard last.',
   prompt:'Write your vision in one line. Then name three standards by what they look like on a Tuesday.',
   share:'Post your one-line vision in the Zoom chat.',src:'How the Rockets did it',
   ex:['Vision: “To be the best iteration of ourselves.”','The evidence list: “We always win, and add it to the evidence list.”','Standards: Commitment = we show up ready. Growth = we get better, no matter where we start.','Pack Tactics: move together, finish together.'],
+  src_tf:'Example',
+  ex_tf:['Vision: “To be the best iteration of ourselves.”','The evidence list: one thing every athlete proves each practice, written down.','Standards: Commitment = we show up ready. Growth = we get better, no matter where we start.','Relay rule: every handoff gets practiced until it’s boring.'],
   why:'A standard only counts if you can see it at practice. The evidence list, one thing every athlete adds each practice, is the bridge between culture and training.',
   fields:[F('s01_vision','Our vision, in one line',{hint:'Short enough to shout across a parking lot.'}),
    F('s01_purpose','Our purpose is to…',{type:'area'}),F('s01_success','Success here means more than medals. It means…',{type:'area'}),
@@ -262,26 +274,30 @@ const SECS={
    F('s01_v2','Standard 2',{w:'third'}),F('s01_v2b','What it looks like on a Tuesday',{w:'twothird'}),
    F('s01_v3','Standard 3',{w:'third'}),F('s01_v3b','What it looks like on a Tuesday',{w:'twothird'}),
    F('s01_m1','One phrase your athletes will hear all season (optional)',{hint:'One is plenty. Skip it if it doesn’t sound like you.'}),
-   F('s01_strat','How we race',{type:'area',hint:'Two or three strategies, each with what it means in a race.'}),
+   F('s01_strat','How we compete',{type:'area',hint:'Two or three strategies, each with what it means in a race or an event.'}),
    F('s01_verse','Guiding verse',{faith:true}),
-   D,F('s01_d1','Which standard will you hold even when it costs you a race?'),
-   F('s01_d2','How do athletes add to their evidence list?',{hint:'Written down, said at the end of practice, or logged somewhere.'})]},
- s08:{n:'08',title:'Mental Toolkit',leak:'The limiting thought at halfway.',cost:'Six weeks of training, undone by one sentence in a runner’s head.',
-  prompt:'Write the four thoughts your athletes have mid-race, and the line that answers each one.',
+   D,F('s01_d1','Which standard will you hold even when it costs you a race?',{pr:['The one you’d sit a fast athlete over.','The one you were protecting in last season’s hardest call.','The one you’d want a first-year athlete to learn first.']}),
+   F('s01_d2','How do athletes add to their evidence list?',{hint:'Written down, said at the end of practice, or logged somewhere.',pr:['One line in a notebook at the end of practice.','Said out loud in the cooldown circle.','Logged in a shared note or the team app, once a week.']})]},
+ s08:{n:'08',title:'Mental Toolkit',leak:'The limiting thought mid-race.',cost:'Weeks of training, undone by one sentence in an athlete’s head.',
+  prompt:'Write the four thoughts your athletes have mid-race or mid-event, and the line that answers each one.',
   share:'Post your best reframe in the Zoom chat.',src:'How the Rockets did it',
   ex:['“I feel nervous” → “That’s my rocket fuel.”','“I’m tired” → “So is everyone else.”','Course cues on the race map: “Halfway, don’t check out.” “Race to the tree.”'],
+  src_tf:'Example',
+  ex_tf:['“I feel nervous” → “That’s my rocket fuel.”','“I fouled my first two” → “One clean jump. Same run-up.”','Event cues: “Drive the last 100.” “Tall at the board.”'],
   why:'Leave the last row of the reframe table blank in the printed handbook. A reframe an athlete wrote is one they’ll actually use.',
   fields:[F('s08_mind','Our mindset, in one line'),G('Race-day reframes'),
    F('s08_t1','When they think…',{w:'half',ph:'I feel nervous.'}),F('s08_r1','They say…',{w:'half'}),
    F('s08_t2','When they think…',{w:'half',ph:'I’m falling behind.'}),F('s08_r2','They say…',{w:'half'}),
    F('s08_t3','When they think…',{w:'half',ph:'This is really hard.'}),F('s08_r3','They say…',{w:'half'}),
    F('s08_t4','When they think…',{w:'half',ph:'I’m tired.'}),F('s08_r4','They say…',{w:'half'}),
-   F('s08_cues','Course cues',{type:'area',hint:'Short phrases you’ll place on course maps and rehearse in practice.'}),
-   D,F('s08_d1','Which workout each week is for practicing the reframes?',{hint:'Practice them when it gets really hard, not just the night before a race.'})]},
+   F('s08_cues','Course and event cues',{type:'area',hint:'Short phrases you’ll place on course maps or at the runway and the blocks, and rehearse in practice.'}),
+   D,F('s08_d1','Which workout each week is for practicing the reframes?',{hint:'Practice them when it gets really hard, not just the night before a meet.',pr:['The hardest workout of the week, when it hurts.','The last rep or last attempt of any session.','Race-pace or competition day, at the moment the thought usually shows up.']})]},
  s10:{n:'10',title:'Postseason & Legacy',leak:'The season that just stops.',cost:'Nothing gets written down, so next season starts from zero.',
   prompt:'Plan the postseason. Then decide what every athlete writes down before the season ends.',
   share:'Post one question every athlete will answer in their debrief.',src:'How the Rockets did it',
   ex:['Postseason course maps with cue words placed where they matter.','Each athlete’s evidence list from the season becomes their starting line for the next one.','Legacy letters: every departing athlete writes to next year’s team.'],
+  src_tf:'Example',
+  ex_tf:['Postseason heat sheets and venue maps with cue words for each event.','Each athlete’s evidence list from the season becomes their starting line for the next one.','Legacy letters: every departing athlete writes to next year’s team.'],
   why:'A debrief is data, not a ceremony. What each athlete proved and what leaked this season is where next season starts. Read two legacy letters aloud at your first practice, and next season starts on day one.',
   fields:[F('s10_goal','The postseason goal, in one line'),G('Postseason'),
    F('s10_d1','Date',{w:'third'}),F('s10_e1','Meet',{w:'third'}),F('s10_q1','How to advance',{w:'third'}),
@@ -290,8 +306,8 @@ const SECS={
    F('s10_carry','What carries into next season',{type:'area',hint:'Evidence lists, PRs, what worked in training, what you’ll change.'}),
    F('s10_letters','Legacy letters',{type:'area',hint:'When departing athletes write them, and when you’ll read them to the new team.'}),
    F('s10_verse','Closing verse',{faith:true}),
-   D,F('s10_x1','When will you hold a 10-minute exit conversation with each family?',{hint:'Your early warning for transfers and club defections.'}),
-   F('s10_x2','Who gets your one-page season summary?',{hint:'Your AD, parents, younger athletes you’re recruiting.'})]},
+   D,F('s10_x1','When will you hold a 10-minute exit conversation with each family?',{hint:'Your early warning for transfers and club defections.',pr:['The week after the last meet, before the season fades.','At the end-of-season pickup or awards night.','A 10-minute sign-up slot in the final two weeks.']}),
+   F('s10_x2','Who gets your one-page season summary?',{hint:'Your AD, parents, younger athletes you’re recruiting.',pr:['Your athletic director.','Every family on the roster.','Next year’s incoming athletes and their parents.']})]},
  s02:{n:'02',title:'Schedule & Logistics',leak:'Where is practice?',cost:'The same question answered by text forty times a season.',
   prompt:'Fill in your week, your weekly event limit, and your multi-sport policy.',
   share:'Post your weekly event limit. Is it lower than you expected?',src:'How the Rockets did it',
@@ -302,63 +318,86 @@ const SECS={
    F('s02_wed','Wednesday: where and when',{w:'half'}),F('s02_thu','Thursday: where and when',{w:'half'}),
    F('s02_fri','Friday: where and when',{w:'half'}),F('s02_pre','Preseason dates',{w:'half'}),
    F('s02_pickup','Pickup by',{w:'third'}),F('s02_limit','Team events per week, max',{w:'third'}),F('s02_none','No practice on',{w:'third'}),
-   F('s02_meets','Meet schedule',{type:'area',hint:'One line per meet: date, meet, location, race time, bus departure.'}),
+   F('s02_meets','Meet schedule',{type:'area',hint:'One line per meet: date, meet, location, race or first-event time, bus departure.'}),
    F('s02_trans','Transportation policy',{type:'area'}),F('s02_multi','Multi-sport policy',{type:'area'}),
-   D,F('s02_x1','Physicals and forms are due by',{w:'half',hint:'Before day one, not on it.'}),F('s02_x2','Practices needed in a week to race',{w:'half'}),
-   F('s02_x3','What counts as an excused absence?',{type:'area',hint:'Write it before the first club-season conflict, so the rule decides, not you.'})]},
+   D,F('s02_x1','Physicals and forms are due by',{w:'half',hint:'Before day one, not on it.',pr:['Before the first practice: no form, no practice.','One week before day one, so there’s time to chase them.','Your school’s posted deadline, if it has one.']}),
+   F('s02_x2','Practices needed in a week to race',{w:'half',pr:['Every practice in a meet week.','At least three practices that week.','Any missed practice made up before the meet.']}),
+   F('s02_x3','What counts as an excused absence?',{type:'area',hint:'Write it before the first club-season conflict, so the rule decides, not you.',pr:['School-excused absences and family emergencies.','Another school sport’s game or practice, told to you ahead of time.','Illness or injury reported to the person named in Section 09.']})]},
  s03:{n:'03',title:'Daily Routine',leak:'The lost first 15 minutes.',cost:'Athletes standing around while the coach gets set up.',
   prompt:'Write the order of every practice, so your captains can start it without you.',
   share:'Post the name of your strength routine.',src:'From the original program',
   ex:['Every practice moves through six parts: Activate, Potentiate, Prime, Perform, Power, Pray.','The strength and mobility routine has a name, SAM, so it’s a habit, not a chore.','Focus points: No junk miles. Use teammates. Consistency over perfection.'],
+  src_tf:'Example',
+  ex_tf:['Every practice opens with the same warm-up, then splits into event groups.','The strength and mobility routine has a name, SAM, so it’s a habit, not a chore.','Focus points: Quality reps. Use teammates. Consistency over perfection.'],
   why:'By week three, captains start warm-ups while you handle the parent at the gate.',
   fields:[F('s03_arrive','Arrive by',{w:'third'}),F('s03_warm','Warm-up length',{w:'third'}),F('s03_name','Strength routine name',{w:'third'}),
-   F('s03_order','The order of every practice',{type:'area',hint:'One step per line.'}),
+   F('s03_order','The order of every practice',{type:'area',hint:'One step per line. For track, say when event groups split off.'}),
    G('Focus points'),F('s03_f1','Focus point 1',{w:'third'}),F('s03_f2','Focus point 2',{w:'third'}),F('s03_f3','Focus point 3',{w:'third'}),
-   F('s03_drills','Drills you’ll see',{type:'area',hint:'Form and mobility, strides, strength.'}),
-   D,F('s03_x1','Who starts practice if you’re late?',{w:'half'}),F('s03_x2','How is attendance taken?',{w:'half',hint:'Two unexplained misses means a same-day message home.'})]},
- s04:{n:'04',title:'Fuel, Recovery & Gear',leak:'Empty tank, forgotten uniform.',cost:'A miserable first mile and a race-morning scramble, both fixable the night before.',
-  prompt:'Set your simple fuel rules, name who athletes tell about pain, and write the race-day bag.',
+   F('s03_drills','Drills you’ll see',{type:'area',hint:'Form and mobility, strides, strength, event drills.'}),
+   D,F('s03_x1','Who starts practice if you’re late?',{w:'half',pr:['Your captains, using the order in this section.','An assistant coach.','Athletes meet at one named spot and start the warm-up together.']}),
+   F('s03_x2','How is attendance taken?',{w:'half',hint:'Two unexplained misses means a same-day message home.',pr:['A captain checks the roster at the start of warm-up.','The coach checks during the first drill.','Athletes sign in on a sheet or the team app when they arrive.']})]},
+ s04:{n:'04',title:'Fuel, Recovery & Gear',leak:'Empty tank, forgotten uniform.',cost:'A flat first event and a meet-morning scramble, both fixable the night before.',
+  prompt:'Set your simple fuel rules, name who athletes tell about pain, and write the meet-day bag.',
   share:'Post the one item every athlete forgets.',src:'Example',
   ex:['Finish eating about an hour before you run.','Spikes aren’t required for new runners.','Wash the uniform in cold water and hang dry. Never the dryer.'],
+  ex_tf:['Finish eating about an hour before your first event, and pack snacks for a long meet day.','Spikes aren’t required for new athletes. Sprint, jump and distance spikes are different.','Wash the uniform in cold water and hang dry. Never the dryer.'],
   why:'Keep fuel food-first and general; diets and supplements belong with a parent and a medical professional. And one sentence about spikes removes a quiet reason families skip the sport.',
-  fields:[G('Fuel & recovery'),F('s04_hyd','Hydration rule',{type:'area'}),F('s04_before','Before running',{w:'half'}),F('s04_after','After running',{w:'half'}),
+  fields:[G('Fuel & recovery'),F('s04_hyd','Hydration rule',{type:'area'}),F('s04_before','Before training or competing',{w:'half'}),F('s04_after','After training or competing',{w:'half'}),
    F('s04_sleep','Sleep target, hours',{w:'third'}),F('s04_who','Tell this person about pain',{w:'twothird'}),
-   G('Gear'),F('s05_spikes','Spikes or flats',{w:'half',ph:'Not required for new runners'}),F('s05_replace','Replace training shoes every',{w:'half'}),
-   F('s05_bag','Race-day bag',{type:'area',hint:'Pack it the night before.'}),F('s05_care','Uniform care',{w:'half'}),F('s05_cost','Lost or damaged pieces cost',{w:'half'}),
-   D,F('s04_x1','When are uniforms turned in, and who checks them against the roster?',{hint:'Numbered uniforms, checked at the last practice, before anyone leaves.'})]},
+   G('Gear'),F('s05_spikes','Spikes or flats',{w:'half',ph:'Not required for new athletes'}),F('s05_replace','Replace training shoes every',{w:'half'}),
+   F('s05_bag','Meet-day bag',{type:'area',hint:'Pack it the night before. A long track meet needs water, snacks, a layer and shade.'}),F('s05_care','Uniform care',{w:'half'}),F('s05_cost','Lost or damaged pieces cost',{w:'half'}),
+   D,F('s04_x1','When are uniforms turned in, and who checks them against the roster?',{hint:'Numbered uniforms, checked at the last practice, before anyone leaves.',pr:['At the last practice, before anyone leaves, checked against numbers.','At the end-of-season pickup, by an assistant with the roster.','A set turn-in day the week after the last meet.']})]},
  s05:{n:'05',title:'Training Plan',leak:'Every day is a hard day.',cost:'Athletes hurt or burned out by midseason.',
   prompt:'Give each day of your week a focus and a one-line why. Then decide how you ramp up and how you group athletes.',
   share:'Post your hardest day and its why.',src:'Example',
   ex:['Monday long run, Tuesday speed, Thursday tempo, Friday easy plus strength.','An athlete who knows Tuesday is for speed runs Tuesday differently.','Pace groups from a recent time trial: same workout, different reps and paces.'],
-  why:'Set summer mileage for your age group. A middle school range looks nothing like varsity.',
+  ex_tf:['Monday speed, Tuesday event practice, Wednesday tempo or recovery, Thursday event practice, Friday pre-meet.','An athlete who knows Monday is for speed trains Monday differently.','Event groups set the work: sprints, distance, jumps and throws each get their own focus.'],
+  why:'Set off-season volume for your age group. A middle school range looks nothing like varsity.',
   fields:[F('s06_how','How we train, in one sentence',{type:'area'}),G('Our week'),
    F('s06_mon','Monday: focus and why',{w:'half'}),F('s06_tue','Tuesday: focus and why',{w:'half'}),
    F('s06_wed','Wednesday: focus and why',{w:'half'}),F('s06_thu','Thursday: focus and why',{w:'half'}),
    F('s06_fri','Friday: focus and why',{w:'half'}),F('s06_wkd','Weekend: focus and why',{w:'half'}),
-   F('s06_summer','Summer plan',{type:'area',hint:'Days per week, weekly mileage range, team runs.'}),F('s06_goals','Off-season goals',{type:'area'}),
-   D,F('s05_x1','Weeks before the first hard workout',{w:'half',hint:'A two-week ramp keeps your most eager kids healthy.'}),F('s05_x2','How pace groups are set',{w:'half'}),
-   F('s05_x3','The down period after the season',{hint:'How long, and when easy base running starts.'}),
-   F('s05_x4','How you handle outside training',{type:'area',hint:'Private coaches, club teams, a parent’s weekend miles. One plan, out in the open.'})]},
- s06:{n:'06',title:'Selection & Standards',leak:'The midseason miscommunication.',cost:'Varsity spots, letters and eligibility decided in the moment, then defended to upset parents.',
-  prompt:'Write down how athletes earn spots and letters, and how you’ll catch eligibility problems early.',
-  share:'Post how your top seven are chosen, in one sentence.',src:'Example',
+   F('s06_summer','Summer or off-season plan',{type:'area',hint:'Days per week, volume and team sessions.'}),F('s06_goals','Off-season goals',{type:'area'}),
+   D,F('s05_x1','Weeks before the first hard workout',{w:'half',hint:'A two-week ramp keeps your most eager kids healthy.',pr:['Two weeks of easy work first.','After the first time trial.','Once an athlete has completed a set number of practices.']}),
+   F('s05_x2','How training groups are set',{w:'half',hint:'Pace groups, event groups, or both.',pr:['A recent time trial.','Last season’s marks, adjusted after week two.','The coach’s call, reviewed every two weeks.']}),
+   F('s05_x3','The down period after the season',{hint:'How long, and when easy base work starts.',pr:['Two weeks off, then easy base work.','One week off, then cross-training.','Rest until the next sport starts.']}),
+   F('s05_x4','How you handle outside training',{type:'area',hint:'Private coaches, club teams, a parent’s weekend workouts. One plan, out in the open.',pr:['Share the plan: one plan, out in the open.','Outside training replaces a team workout only with your OK.','Athletes tell you about any extra training each week.']})]},
+ s06:{n:'06',title:'Selection & Standards',leak:'The midseason miscommunication.',cost:'Varsity spots, event entries, relay legs, letters and eligibility decided in the moment, then defended to upset parents.',
+  prompt:'Write down how athletes earn spots, entries, relay legs and letters, and how you’ll catch eligibility problems early.',
+  share:'Post how your top seven are chosen, in one sentence.',share_tf:'Post how your relay teams are chosen, in one sentence.',src:'Example',
   ex:['Varsity seven chosen from the last two races plus one time trial.','Grades checked every Friday, starting week two.','A letter is earned by meeting published criteria, not by being on the roster.'],
+  ex_tf:['Open entries go to the three best marks in each event over the last two weeks.','4x400: the four fastest open 400s, with relay splits breaking ties. The fifth is the alternate and warms up with the relay.','A letter is earned by scoring a set number of varsity points, not by being on the roster.'],
   why:'A rule written before the season heads off a midseason miscommunication. When it comes up, you point to the criteria, not your opinion.',
-  fields:[F('sel_varsity','How the varsity lineup is chosen',{type:'area'}),F('sel_champ','How the championship lineup is chosen',{type:'area'}),
+  fields:[F('sel_varsity','How the varsity lineup is chosen',{type:'area',sport:'xc'}),F('sel_champ','How the championship lineup is chosen',{type:'area',sport:'xc'}),
+   F('sel_tf_entries','How event entries are chosen',{type:'area',sport:'track',hint:'Who gets each spot in an event, and the most events one athlete can enter. Check your state’s limit.'}),
+   F('sel_tf_relays','How relay teams and alternates are chosen',{type:'area',sport:'track',hint:'Open marks, time trials or relay splits, and who is the alternate.'}),
+   F('sel_tf_champ','How championship entries are chosen',{type:'area',sport:'track',hint:'Conference and state-series meets: the entries most likely to score, and who decides between events.'}),
    F('sel_letter','Lettering criteria',{type:'area'}),F('sel_elig','Eligibility: who checks grades, and how often',{type:'area'}),
    F('sel_awards','Season awards and how they’re decided (optional)',{type:'area'}),
-   D,F('sel_x1','Who has the final word on lineups?',{w:'half'}),F('sel_x2','When do athletes and parents see these criteria?',{w:'half'}),
-   F('sel_x3','What happens to a spot when an athlete misses the week before a race?')]},
- s07:{n:'07',title:'Courses & Parents',leak:'Parents in the wrong place.',cost:'Everyone at the finish line. Nobody at the hardest hill.',
-  prompt:'List your courses. Then mark two photo spots and two tough spots on your home course.',
-  share:'Post where your hardest hill is.',src:'How the Rockets did it',
+   D,F('sel_x1','Who has the final word on lineups and entries?',{w:'half',pr:['The head coach, after hearing from the assistants.','The head coach alone.','The written criteria, with the head coach breaking ties.']}),
+   F('sel_x2','When do athletes and parents see these criteria?',{w:'half',pr:['At the preseason parent meeting.','Posted in the team app before the first meet.','Printed in this handbook on day one.']}),
+   F('sel_x3','What happens to a spot when an athlete misses the week before a race?',{sport:'xc',pr:['The spot goes to the next athlete on the criteria.','They keep it if the absence was excused under Section 02.','They run JV that week and earn the spot back the next week.']}),
+   F('sel_tf_x3','What happens to an entry or relay leg when an athlete misses the week before a meet?',{sport:'track',pr:['The entry goes to the next athlete on the list.','They keep it if the absence was excused under Section 02.','The alternate runs the relay leg, and they’re back in next meet.']}),
+   F('sel_tf_x4','Can an athlete turn down an event or a relay leg?',{sport:'track',pr:['No: in championship meets the team comes first.','Yes, once, after a talk with the coach.','Yes in regular-season meets, no in the postseason.']})]},
+ s07:{n:'07',title:'Courses & Parents',titles:{xc:'Courses & Parents',track:'Venues & Parents',both:'Venues & Parents'},leak:'Parents in the wrong place.',cost:'Everyone at the finish line. Nobody at the hardest hill.',
+  cost_tf:'Everyone in the bleachers. Nobody at the field events or the last 100.',
+  prompt:'List your courses or venues. Then mark two photo spots and two tough spots where families should be.',
+  share:'Post where your hardest hill is.',share_tf:'Post where families should sit at your home track.',src:'How the Rockets did it',
   ex:['A course map for every meet: stars where photos are best, hearts where runners need love and motivation.','The fan section has a name: Launch Pad of Blue & Gold.','A minute-by-minute meet-day timeline goes out the night before.'],
-  why:'The cheer map takes ten minutes per meet. Runners hear their families at the hardest hill, not only at the finish.',
-  fields:[F('s07_home','Home course: surface and notes',{type:'area'}),F('s07_c2','Other course',{w:'half'}),F('s07_c3','Other course',{w:'half'}),
+  src_tf:'Example',
+  ex_tf:['A where-to-watch map for every venue: stars at the finish line and the field event areas, hearts on the back stretch and the last 100.','The meet-day timeline lists each athlete’s events and rough times the night before.','The fan section has a name: Launch Pad of Blue & Gold.'],
+  why:'A cheer map takes ten minutes per meet. Athletes hear their families at the hardest hill, the back stretch or the pit, not only at the finish.',
+  fields:[F('s07_home','Home course: surface and notes',{type:'area',sport:'xc'}),F('s07_c2','Other course',{w:'half',sport:'xc'}),F('s07_c3','Other course',{w:'half',sport:'xc'}),
+   F('s07_tf_home','Home track: where families sit, park and find the team',{type:'area',sport:'track'}),F('s07_tf_v2','Other venue',{w:'half',sport:'track'}),F('s07_tf_v3','Other venue',{w:'half',sport:'track'}),
    F('s07_flag','Find us at our',{w:'half',ph:'flag, tent, colors'}),F('s07_fans','Fan section name',{w:'half'}),
-   G('Cheer map: home course'),F('s07_star1','Photo spot 1',{w:'half'}),F('s07_star2','Photo spot 2',{w:'half'}),
-   F('s07_heart1','Tough spot 1',{w:'half'}),F('s07_heart2','Tough spot 2',{w:'half'}),
-   D,F('s07_x1','When does the meet-day timeline go to families?',{w:'half'}),F('s07_x2','Where’s the line between cheering and coaching?',{w:'half'})]},
+   G('Cheer map: home course'),F('s07_star1','Photo spot 1',{w:'half',sport:'xc'}),F('s07_star2','Photo spot 2',{w:'half',sport:'xc'}),
+   F('s07_heart1','Tough spot 1',{w:'half',sport:'xc'}),F('s07_heart2','Tough spot 2',{w:'half',sport:'xc'}),
+   G('Where to watch: home track'),F('s07_tf_star1','Photo spot 1',{w:'half',sport:'track',hint:'The finish line, the long jump pit, the pole vault runway.'}),F('s07_tf_star2','Photo spot 2',{w:'half',sport:'track'}),
+   F('s07_tf_heart1','Tough spot 1',{w:'half',sport:'track',hint:'The last 100 of the 400, the third lap of the 1600, the back stretch.'}),F('s07_tf_heart2','Tough spot 2',{w:'half',sport:'track'}),
+   F('s07_tf_events','How families know when their athlete competes',{type:'area',sport:'track',hint:'Heat sheets, a posted timeline, or a team-app post with event times.'}),
+   D,F('s07_x1','When does the meet-day timeline go to families?',{w:'half',pr:['The night before, in the team app or weekly channel.','Two days before, so families can plan rides.','In the Sunday post for the whole week.']}),
+   F('s07_x2','Where’s the line between cheering and coaching?',{w:'half',pr:['Families encourage; instructions come from coaches.','Cheer by name, not by split or mark.','No sideline coaching. Save advice for the ride home, if at all.']}),
+   F('s07_tf_x3','Where can families stand during field events?',{sport:'track',hint:'Check the host’s rules. Many venues keep families off the infield.',pr:['Only where the host allows. Check before each meet.','Behind the field event fence, never on a runway or apron.','In the bleachers during field events, with a photo sent after.']})]},
  s09:{n:'09',title:'Communication & Roles',leak:'One question, five answers.',cost:'Texts, emails and hallway questions answered differently, and nobody sure who decides what.',
   prompt:'Set one channel, one weekly post, one path for concerns. Then write who does what.',
   share:'Post your reply rule for upset messages.',src:'Example',
@@ -371,31 +410,44 @@ const SECS={
    G('Who does what'),F('r_asst','Assistant coaches',{type:'area'}),
    F('r_vol','Volunteer jobs',{type:'area',hint:'One job, one day: “Timer on Tuesdays.” “Water and first aid at meets.”'}),
    F('r_boost','Boosters',{type:'area',hint:'What they do, and what they don’t decide.'}),
-   D,F('s09_x1','Your reply rule for upset messages',{w:'half'}),F('s09_x2','Weekly post: day and time',{w:'half'}),
-   F('s09_x3','Who gets a written note when an athlete’s plan changes?')]}
+   D,F('s09_x1','Your reply rule for upset messages',{w:'half',pr:['Wait 24 hours after a meet before discussing it.','Reply only to set a time to talk in person.','No issues settled by text. Meet in person.']}),
+   F('s09_x2','Weekly post: day and time',{w:'half',pr:['Sunday at 7 p.m.','Friday after practice.','Monday morning before school.']}),
+   F('s09_x3','Who gets a written note when an athlete’s plan changes?',{pr:['The athlete and their parents, every time.','The athlete, the parents and the assistant coach for that group.','The athlete and parents, plus the athletic trainer when it’s injury-related, with no medical detail.']})]}
 };
 const ORDER=[].concat(...BLOCKS.map(b=>b.secs));
-const START=[F('coach','Your name',{w:'half'}),F('school','School',{w:'half'}),F('mascot','Mascot',{w:'half'}),F('season','Season',{w:'half',ph:'2027 Cross Country'}),
- F('title','What will you call your handbook?',{hint:'The Rockets called theirs Launch Codes.'})];
+const START=[F('coach','Your name',{w:'half'}),F('school','School',{w:'half'}),F('mascot','Mascot',{w:'half'}),F('season','Season',{w:'half',ph:'2027 Cross Country'})];
+/* the theme step: the Rockets example names, shown beside each section */
+const ROCKETS={title:'Launch Codes',s01:'Mission Briefing',s02:'Flight Schedule',s03:'Launch Protocol',s04:'Rocket Fuel · Flight Gear',s05:'Flight Plan',s06:'Crew Criteria',s07:'Launch Pad Locations',s08:'Mental Rocket Fuel',s09:'Communication Center',s10:'Final Countdown',fans:'Launch Pad of Blue & Gold'};
 const KEY='codebook-workshop-v1';
-let state={a:{},faith:false,names:{}};
+let state={a:{},faith:false,names:{},sport:''};
 try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&typeof p==='object')state=Object.assign(state,p);}}catch(e){}
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(state));flash('Saved on this device');}catch(e){flash('Couldn\u2019t save on this device. Download your Codebook before you close this tab.');}},400);}
 function flash(t){const el=document.getElementById('saved');if(el)el.textContent=t;}
 const val=id=>(state.a[id]||'').trim();
-function secFields(id){return SECS[id].fields.filter(f=>f.id&&(!f.faith||state.faith));}
+const SPORT=()=>state.sport||'both';
+function forSport(f){const s=SPORT();return !f.sport||s==='both'||f.sport===s||!!(f.id&&val(f.id));}
+function T(id){const s=SECS[id];return (s.titles&&s.titles[SPORT()])||s.title;}
+function X(id,k){const s=SECS[id],sp=SPORT();
+  if(k==='ex'){if(!s.ex_tf||sp==='xc')return s.ex;if(sp==='track')return s.ex_tf;return s.ex.slice(0,2).concat(s.ex_tf.filter(e=>!s.ex.includes(e)).slice(0,2));}
+  if(k==='src'){if(!s.ex_tf||sp==='xc')return s.src;if(sp==='track')return s.src_tf||s.src;return 'Examples';}
+  return (sp==='track'&&s[k+'_tf'])?s[k+'_tf']:s[k];}
+function secFields(id){return SECS[id].fields.filter(f=>f.id&&(!f.faith||state.faith)&&forSport(f));}
+const THEMED=()=>ORDER.filter(id=>(state.names[id]||'').trim()).length;
+function themeStatus(){const t=val('title'),n=THEMED();return !t&&!n?'none':(t&&n>=5?'full':'part');}
 function secStatus(id){const fs=secFields(id);const done=fs.filter(f=>val(f.id)).length;return done===0?'none':(done>=Math.ceil(fs.length*.6)?'full':'part');}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 const main=document.getElementById('main'), rail=document.getElementById('rail');
 let view='start';
-function routeFromHash(){const h=(location.hash||'').slice(1);return (h==='start'||h==='finish'||SECS[h])?h:'start';}
+function routeFromHash(){const h=(location.hash||'').slice(1);return (h==='start'||h==='theme'||h==='finish'||SECS[h])?h:'start';}
 
 function renderRail(){
   const st=id=>{const s=secStatus(id);return '<span class="dot '+(s==='none'?'':s)+'" aria-hidden="true"></span><span class="sr">'+(s==='full'?'done':s==='part'?'started':'not started')+'</span>';};
-  let h='<h2>Before we start</h2><a class="wide" href="#start"'+(view==='start'?' aria-current="page"':'')+'><span class="label">Your team</span></a>';
-  BLOCKS.forEach(b=>{h+='<h2>'+b.name+'</h2>';b.secs.forEach(id=>{const s=SECS[id];h+='<a href="#'+id+'"'+(view===id?' aria-current="page"':'')+'><span class="num">'+s.n+'</span><span class="label">'+esc(s.title)+'</span>'+st(id)+'</a>';});});
+  const ts=themeStatus();
+  let h='<h2>Before we start</h2><a class="wide" href="#start"'+(view==='start'?' aria-current="page"':'')+'><span class="label">Your team</span></a>'+
+   '<a class="wide" href="#theme"'+(view==='theme'?' aria-current="page"':'')+'><span class="label">Theme your Codebook</span><span class="dot '+(ts==='none'?'':ts)+'" aria-hidden="true"></span></a>';
+  BLOCKS.forEach(b=>{h+='<h2>'+b.name+'</h2>';b.secs.forEach(id=>{const s=SECS[id];h+='<a href="#'+id+'"'+(view===id?' aria-current="page"':'')+'><span class="num">'+s.n+'</span><span class="label">'+esc(T(id))+'</span>'+st(id)+'</a>';});});
   h+='<h2>Wrap up</h2><a class="wide" href="#finish"'+(view==='finish'?' aria-current="page"':'')+'><span class="label">Your Codebook</span></a>';
   rail.innerHTML=h;
   const done=ORDER.filter(id=>secStatus(id)==='full').length;
@@ -405,10 +457,14 @@ function renderRail(){
 function fieldHTML(f){
   if(f.group)return f.decide?'<h3 class="group-title decide">Decide it now</h3><p class="decide-sub">Settle these before the season, so they don\u2019t get settled for you midseason.</p>':'<h3 class="group-title">'+esc(f.group)+'</h3>';
   if(f.faith&&!state.faith)return '';
+  if(!forSport(f))return '';
   const cls='f'+(f.w!=='full'?' '+f.w:'');
+  const stuck=f.pr?'<div class="stuck"><span class="stuck-l">Stuck? Start with one:</span>'+f.pr.map(p=>'<button type="button" class="chip" data-fill="'+f.id+'">'+esc(p)+'</button>').join('')+'</div>':'';
   const input=f.type==='area'?'<textarea id="'+f.id+'" data-k="'+f.id+'"'+(f.ph?' placeholder="'+esc(f.ph)+'"':'')+'></textarea>':'<input id="'+f.id+'" data-k="'+f.id+'" type="text"'+(f.ph?' placeholder="'+esc(f.ph)+'"':'')+'>';
-  return '<div class="'+cls+'"><label for="'+f.id+'">'+esc(f.label)+(f.faith?' (faith edition)':'')+'</label>'+(f.hint?'<span class="hint">'+esc(f.hint)+'</span>':'')+input+'</div>';
+  return '<div class="'+cls+'"><label for="'+f.id+'">'+esc(f.label)+(f.faith?' (faith edition)':'')+'</label>'+(f.hint?'<span class="hint">'+esc(f.hint)+'</span>':'')+input+stuck+'</div>';
 }
+/* groups only show when a field under them shows */
+function fieldsHTML(fields){let out='',pend=null;fields.forEach(f=>{if(f.group){pend=f;return;}const h=fieldHTML(f);if(!h)return;if(pend){out+=fieldHTML(pend);pend=null;}out+=h;});return out;}
 function bindInputs(){
   main.querySelectorAll('[data-k]').forEach(el=>{
     const k=el.getAttribute('data-k');
@@ -416,6 +472,11 @@ function bindInputs(){
     el.value=state.a[k]||'';
     el.addEventListener('input',()=>{state.a[k]=el.value;save();renderRailSoon();});
   });
+  main.querySelectorAll('[data-fill]').forEach(b=>b.addEventListener('click',()=>{
+    const el=document.getElementById(b.getAttribute('data-fill'));if(!el)return;
+    el.value=el.value.trim()?el.value.trim()+'\n'+b.textContent:b.textContent;
+    el.dispatchEvent(new Event('input'));el.focus();}));
+  main.querySelectorAll('input[name="sport"]').forEach(r=>r.addEventListener('change',()=>{state.sport=r.value;save();renderRail();}));
 }
 let railT=null;function renderRailSoon(){clearTimeout(railT);railT=setTimeout(renderRail,300);}
 const chatIcon='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
@@ -425,30 +486,45 @@ function renderStart(){
   main.innerHTML='<div class="hero"><p class="kicker">Live workshop</p><h1>Build your Codebook</h1><p>Ten sections, each one a leak in your season. By the end of today you\u2019ll have your team\u2019s handbook written, not just notes about it.</p></div>'+
   '<div class="blocks">'+BLOCKS.map((b,i)=>'<div><b>'+(i+1)+'. '+b.name+'</b><span>'+esc(b.sub)+'</span><em>Sections '+b.secs.map(x=>SECS[x].n).join(', ')+'</em></div>').join('')+'</div>'+
   '<div class="grid">'+START.map(fieldHTML).join('')+
+  '<p class="seg-title">Your sport</p><div class="seg" role="radiogroup" aria-label="Your sport">'+[['xc','Cross country'],['track','Track & field'],['both','Both']].map(o=>'<label><input type="radio" name="sport" value="'+o[0]+'"'+(state.sport===o[0]?' checked':'')+'> '+o[1]+'</label>').join('')+'</div>'+
   '<label class="check"><input type="checkbox" id="faith"'+(state.faith?' checked':'')+'> Include faith-based lines (a guiding verse in Sections 01 and 10)</label></div>'+
   '<p class="note">Your answers save in this browser as you type. Nothing is shared with the group unless you post it in the Zoom chat.</p><div id="saved" class="saved" aria-live="polite"></div>'+
-  '<div class="pager"><span></span><a class="btn primary" href="#s01">Start with Section 01</a></div>';
+  '<div class="pager"><span></span><a class="btn primary" href="#theme">Next: Theme your Codebook</a></div>';
   bindInputs();
   document.getElementById('faith').addEventListener('change',e=>{state.faith=e.target.checked;save();renderRail();});
 }
+function renderTheme(){
+  main.innerHTML='<p class="kicker">Step 1 \u00b7 before Section 01</p><div class="hero"><h1>Theme your Codebook</h1><p>Your mascot is a ready-made vocabulary. The Rockets called their handbook Launch Codes and gave every section a flight name. Name yours, so it sounds like your team, not a form.</p></div>'+
+  '<div class="example"><h3>Mascot ideas</h3><ul><li><strong>Wildcats:</strong> The Den \u00b7 Hunting Grounds \u00b7 Claws Out</li><li><strong>Pirates:</strong> The Code \u00b7 Ship\u2019s Log \u00b7 Treasure Map</li><li><strong>Eagles:</strong> Flight Manual \u00b7 The Nest \u00b7 Soar Plan</li></ul></div>'+
+  '<p class="why">Clarity beats cleverness. If a themed name makes a section harder to find, keep the plain one. Three or four strong names carry the whole book.</p>'+
+  '<div class="grid">'+fieldHTML(F('title','What will you call your handbook?',{hint:'The Rockets called theirs '+ROCKETS.title+'.'}))+
+  '<h3 class="group-title">Section names</h3>'+
+  ORDER.slice().sort((a,c)=>SECS[a].n.localeCompare(SECS[c].n)).map(id=>'<div class="f half"><label for="name_'+id+'">'+SECS[id].n+' '+esc(T(id))+'</label><span class="rocket">Rockets: '+esc(ROCKETS[id])+'</span><input id="name_'+id+'" data-k="name_'+id+'" type="text" placeholder="'+esc(T(id))+'"></div>').join('')+
+  fieldHTML(F('s07_fans','Fan section name',{hint:'The Rockets: '+ROCKETS.fans+'.'}))+'</div>'+
+  '<div class="share">'+chatIcon+'<span><strong>Share it:</strong> Post your handbook\u2019s name in the Zoom chat.</span></div>'+
+  '<div id="saved" class="saved" aria-live="polite"></div>'+
+  '<div class="pager"><a class="btn" href="#start">Back to Your team</a><a class="btn primary" href="#s01">Next: Section 01</a></div>';
+  bindInputs();
+}
 function renderSection(id){
   const s=SECS[id], b=blockOf(id), i=ORDER.indexOf(id);
-  const prev=i>0?ORDER[i-1]:'start', next=i<ORDER.length-1?ORDER[i+1]:'finish';
-  const label=x=>x==='start'?'Your team':x==='finish'?'Your Codebook':'Section '+SECS[x].n;
+  const prev=i>0?ORDER[i-1]:'theme', next=i<ORDER.length-1?ORDER[i+1]:'finish';
+  const label=x=>x==='start'?'Your team':x==='theme'?'Theme':x==='finish'?'Your Codebook':'Section '+SECS[x].n;
   main.innerHTML='<p class="kicker">'+b.name+' \u00b7 block '+(BLOCKS.indexOf(b)+1)+' of 3</p>'+
-  '<div class="sec-head"><span class="big">'+s.n+'</span><h1>'+esc(s.title)+'</h1></div>'+
-  '<div class="leak"><span class="tag">The leak</span><strong>'+esc(s.leak)+'</strong><p>'+esc(s.cost)+'</p></div>'+
-  '<div class="example"><h3>'+esc(s.src)+'</h3><ul>'+s.ex.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
+  '<div class="sec-head"><span class="big">'+s.n+'</span><h1>'+esc(T(id))+'</h1></div>'+
+  '<div class="leak"><span class="tag">The leak</span><strong>'+esc(X(id,'leak'))+'</strong><p>'+esc(X(id,'cost'))+'</p></div>'+
+  '<div class="example"><h3>'+esc(X(id,'src'))+'</h3><ul>'+X(id,'ex').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
   '<p class="why">'+esc(s.why)+'</p>'+
-  '<div class="grid"><div class="f"><label for="name_'+id+'">What will your team call this section?</label><span class="hint">Optional. Use your theme, or keep \u201c'+esc(s.title)+'.\u201d</span><input id="name_'+id+'" data-k="name_'+id+'" type="text"></div>'+
-  s.fields.map(fieldHTML).join('')+'</div>'+
-  '<div class="share">'+chatIcon+'<span><strong>Share it:</strong> '+esc(s.share)+'</span></div>'+
+  '<div class="grid"><div class="f"><label for="name_'+id+'">Your themed name for this section</label><span class="hint">From your theme. Change it here, or keep \u201c'+esc(T(id))+'.\u201d</span><input id="name_'+id+'" data-k="name_'+id+'" type="text"></div>'+
+  fieldsHTML(s.fields)+'</div>'+
+  '<div class="share">'+chatIcon+'<span><strong>Share it:</strong> '+esc(X(id,'share'))+'</span></div>'+
   '<div id="saved" class="saved" aria-live="polite"></div>'+
   '<div class="pager"><a class="btn" href="#'+prev+'">Back to '+label(prev)+'</a><a class="btn primary" href="#'+next+'">Next: '+label(next)+'</a></div>';
   bindInputs();
 }
 function renderFinish(){
-  const rows=ORDER.map(id=>{const st=secStatus(id);return '<li><span class="n">'+SECS[id].n+'</span><a href="#'+id+'">'+esc(SECS[id].title)+'</a><span class="st">'+(st==='full'?'Done':st==='part'?'Started':'Not started')+'</span></li>';}).join('');
+  const ts=themeStatus();
+  const rows='<li><span class="n">\u2605</span><a href="#theme">Theme</a><span class="st">'+(ts==='full'?'Done':ts==='part'?'Started':'Not started')+'</span></li>'+ORDER.map(id=>{const st=secStatus(id);return '<li><span class="n">'+SECS[id].n+'</span><a href="#'+id+'">'+esc(T(id))+'</a><span class="st">'+(st==='full'?'Done':st==='part'?'Started':'Not started')+'</span></li>';}).join('');
   main.innerHTML='<div class="hero"><p class="kicker">Wrap up</p><h1>Your Codebook</h1><p>Download it to keep it. Your answers live only in this browser, so save a copy before you clear your history or switch computers.</p></div>'+
   '<ul class="status">'+rows+'</ul>'+
   '<div class="actions"><button class="btn primary" id="dl" type="button">Download my Codebook (PDF)</button><button class="btn" id="cp" type="button">Copy as text</button></div>'+
@@ -458,7 +534,7 @@ function renderFinish(){
 }
 function render(){
   view=routeFromHash();
-  if(view==='start')renderStart();else if(view==='finish')renderFinish();else renderSection(view);
+  if(view==='start')renderStart();else if(view==='theme')renderTheme();else if(view==='finish')renderFinish();else renderSection(view);
   renderRail();
   window.scrollTo(0,0);
   if(document.body.classList.contains('presenting'))syncStage();
@@ -466,11 +542,11 @@ function render(){
 
 /* export */
 function buildSections(){
-  return ORDER.map(id=>{const s=SECS[id];const items=[];s.fields.forEach(f=>{if(f.group){items.push({g:f.group});return;}if(f.faith&&!state.faith)return;const v=val(f.id);if(v)items.push({l:f.label,v});});
-    return {n:s.n,title:(state.names[id]||'').trim()||s.title,orig:s.title,items};});
+  return ORDER.map(id=>{const s=SECS[id];const items=[];s.fields.forEach(f=>{if(f.group){items.push({g:f.group});return;}if(f.faith&&!state.faith)return;if(!forSport(f))return;const v=val(f.id);if(v)items.push({l:f.label,v});});
+    return {n:s.n,title:(state.names[id]||'').trim()||T(id),orig:T(id),items};});
 }
 function copyText(){
-  const t=(val('title')||'Our Codebook');let out=t.toUpperCase()+'\n'+[val('school'),val('mascot'),val('season')].filter(Boolean).join(' \u00b7 ')+'\n\n';
+  const t=(val('title')||'Our Codebook');let out=t.toUpperCase()+'\n'+[val('school'),val('mascot'),val('season')].filter(Boolean).join(' \u00b7 ')+'\nSport: '+({xc:'Cross country',track:'Track & field',both:'Both'}[SPORT()])+'\n\n';
   buildSections().forEach(s=>{out+=s.n+' '+s.title+'\n';s.items.forEach(it=>{if(it.l)out+='  '+it.l+': '+it.v.replace(/\n/g,'\n    ')+'\n';});out+='\n';});
   const msg=document.getElementById('dlmsg');
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out).then(()=>{msg.textContent='Copied. Paste it into a doc or an email to yourself.';},()=>{msg.textContent='Copy was blocked here. Use Download my Codebook instead.';});}
@@ -517,7 +593,7 @@ function pdfSections(){
     const s=SECS[id],rows=[],used={};let g=null;
     s.fields.forEach(f=>{
       if(f.group){g=f.group;return;}
-      if(used[f.id]||(f.faith&&!state.faith))return;
+      if(used[f.id]||(f.faith&&!state.faith)||!forSport(f))return;
       let l=f.label,v=val(f.id);const p=PAIRS[f.id];
       if(p&&p.some(x=>val(x))){
         const o=p.map(val);p.forEach(x=>{used[x]=1;});
@@ -529,7 +605,7 @@ function pdfSections(){
       if(g){rows.push({g});g=null;}
       rows.push({l,v});
     });
-    return {n:s.n,title:(state.names[id]||'').trim()||s.title,orig:s.title,rows};
+    return {n:s.n,title:(state.names[id]||'').trim()||T(id),orig:T(id),rows};
   });
 }
 function makePDF(lib){
@@ -569,7 +645,9 @@ function makePDF(lib){
   });
   const N=d.getNumberOfPages();
   for(let p=1;p<=N;p++){d.setPage(p);font('helvetica','normal',8.5,SOFT);d.text('Built with The Codebook \u00b7 DS Speed & Performance',M,H-32);d.text(p+' of '+N,W-M,H-32,{align:'right'});}
-  d.setProperties({title:book,author:coach||'DS Speed & Performance'});
+  /* the Codebook plugin reads this to import the coach's answers exactly */
+  let data='';try{data='codebook:v1:'+btoa(unescape(encodeURIComponent(JSON.stringify({v:1,sport:SPORT(),faith:!!state.faith,a:state.a,names:state.names}))));}catch(e){}
+  d.setProperties({title:book,author:coach||'DS Speed & Performance',subject:'The Codebook workshop export',keywords:data});
   return d;
 }
 function saveHTML(name){
@@ -591,22 +669,24 @@ async function download(){
 }
 
 /* present mode */
-const SLIDES=[{t:'intro'}];BLOCKS.forEach(b=>{SLIDES.push({t:'block',b});b.secs.forEach(id=>SLIDES.push({t:'sec',id}));});SLIDES.push({t:'end'});
+const SLIDES=[{t:'intro'},{t:'theme'}];BLOCKS.forEach(b=>{SLIDES.push({t:'block',b});b.secs.forEach(id=>SLIDES.push({t:'sec',id}));});SLIDES.push({t:'end'});
 let si=0, timer={left:600,total:600,run:false,h:null};
 const stageBody=document.getElementById('stageBody');
 function fmt(s){const m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x;}
-function decideHTML(x){const i=x.fields.findIndex(f=>f.decide);if(i<0)return '';return '<div class="st-card"><h3>Decide it now</h3><ul>'+x.fields.slice(i+1).filter(f=>f.id).map(f=>'<li>'+esc(f.label)+'</li>').join('')+'</ul></div>';}
+function decideHTML(x){const i=x.fields.findIndex(f=>f.decide);if(i<0)return '';return '<div class="st-card"><h3>Decide it now</h3><ul>'+x.fields.slice(i+1).filter(f=>f.id&&forSport(f)).map(f=>'<li>'+esc(f.label)+'</li>').join('')+'</ul></div>';}
 function timerHTML(){return '<div class="st-card st-timer"><h3>Drafting time</h3><div class="timer'+(timer.left===0?' done':'')+'" id="tdisp" aria-live="off">'+fmt(timer.left)+'</div>'+
  '<div class="tbtns"><button class="btn primary" id="tgo" type="button">'+(timer.run?'Pause':'Start')+'</button><button class="btn" data-m="5" type="button">5</button><button class="btn" data-m="10" type="button">10</button><button class="btn" data-m="15" type="button">15</button><button class="btn" id="treset" type="button">Reset</button></div></div>';}
 function syncStage(){
   const s=SLIDES[si];let h='',where='';
-  if(s.t==='intro'){where='Welcome';h='<div class="block-slide"><p class="st-num">The Codebook Workshop</p><p class="st-leak">Every season leaks.</p><p class="st-cost">Today we find ten leaks and write the page that plugs each one. Open the workshop link and fill in Your team while we start.</p></div>'+
+  if(s.t==='intro'){where='Welcome';h='<div class="block-slide"><p class="st-num">The Codebook Workshop</p><p class="st-leak">Every season leaks.</p><p class="st-cost">Today we find ten leaks and write the page that plugs each one. Open the workshop link and fill in Your team, including your sport, while we start.</p></div>'+
    '<div class="st-side"><div class="st-card"><h3>Today\u2019s three blocks</h3><ul>'+BLOCKS.map(b=>'<li><strong>'+b.name+':</strong> '+esc(b.sub)+'</li>').join('')+'</ul></div></div>';}
+  else if(s.t==='theme'){where='Step 1 \u00b7 Theme';h='<div><p class="st-num">Step 1</p><p class="st-title">Before Section 01</p><p class="st-leak">Theme your Codebook.</p><p class="st-cost">Your mascot is a ready-made vocabulary. Name the handbook and its ten sections so it sounds like your team, not a form.</p><p class="st-prompt">Name your handbook. Then give three or four sections a themed name. Clarity beats cleverness.</p></div>'+
+   '<div class="st-side"><div class="st-card"><h3>How the Rockets did it</h3><ul><li>Handbook: '+esc(ROCKETS.title)+'</li><li>01 '+esc(ROCKETS.s01)+'</li><li>02 '+esc(ROCKETS.s02)+'</li><li>06 '+esc(ROCKETS.s06)+'</li><li>10 '+esc(ROCKETS.s10)+'</li></ul></div>'+timerHTML()+'<div class="st-card"><p>'+chatIcon.replace('width="28" height="28"','width="22" height="22" style="vertical-align:-5px;margin-right:8px"')+'Post your handbook\u2019s name in the Zoom chat.</p></div></div>';}
   else if(s.t==='block'){const i=BLOCKS.indexOf(s.b);where='Block '+(i+1)+' of 3';h='<div class="block-slide"><p class="st-num">Block '+(i+1)+'</p><p class="st-leak">'+esc(s.b.name)+'</p><p class="st-cost">'+esc(s.b.sub)+'</p></div>'+
-   '<div class="st-side"><div class="st-card"><h3>In this block</h3><ul>'+s.b.secs.map(id=>'<li>'+SECS[id].n+' '+esc(SECS[id].title)+'</li>').join('')+'</ul></div></div>';}
+   '<div class="st-side"><div class="st-card"><h3>In this block</h3><ul>'+s.b.secs.map(id=>'<li>'+SECS[id].n+' '+esc(T(id))+'</li>').join('')+'</ul></div></div>';}
   else if(s.t==='sec'){const x=SECS[s.id];where=blockOf(s.id).name+' \u00b7 Section '+x.n;
-   h='<div><p class="st-num">'+x.n+'</p><p class="st-title">'+esc(x.title)+'</p><p class="st-leak'+(/\S{15,}/.test(x.leak)?' long':'')+'">'+esc(x.leak)+'</p><p class="st-cost">'+esc(x.cost)+'</p><p class="st-prompt">'+esc(x.prompt)+'</p></div>'+
-   '<div class="st-side"><div class="st-card"><h3>'+esc(x.src)+'</h3><ul>'+x.ex.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul></div>'+decideHTML(x)+timerHTML()+'<div class="st-card"><p>'+chatIcon.replace('width="28" height="28"','width="22" height="22" style="vertical-align:-5px;margin-right:8px"')+esc(x.share)+'</p></div></div>';}
+   h='<div><p class="st-num">'+x.n+'</p><p class="st-title">'+esc(T(s.id))+'</p><p class="st-leak'+(/\S{15,}/.test(X(s.id,'leak'))?' long':'')+'">'+esc(X(s.id,'leak'))+'</p><p class="st-cost">'+esc(X(s.id,'cost'))+'</p><p class="st-prompt">'+esc(x.prompt)+'</p></div>'+
+   '<div class="st-side"><div class="st-card"><h3>'+esc(X(s.id,'src'))+'</h3><ul>'+X(s.id,'ex').map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul></div>'+decideHTML(x)+timerHTML()+'<div class="st-card"><p>'+chatIcon.replace('width="28" height="28"','width="22" height="22" style="vertical-align:-5px;margin-right:8px"')+esc(X(s.id,'share'))+'</p></div></div>';}
   else {where='Wrap up';h='<div class="block-slide"><p class="st-num">Wrap up</p><p class="st-leak">Download your Codebook.</p><p class="st-cost">Open Your Codebook in the workshop link and download it. Your answers live only in your browser until you do.</p></div><div class="st-side"></div>';}
   stageBody.innerHTML=h;document.getElementById('stWhere').textContent=where;
   document.getElementById('stDots').innerHTML=SLIDES.map((_,i)=>'<i class="'+(i===si?'on':'')+'"></i>').join('');
